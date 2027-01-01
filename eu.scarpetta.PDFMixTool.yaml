@@ -1,6 +1,6 @@
 app-id: eu.scarpetta.PDFMixTool
 runtime: org.kde.Platform
-runtime-version: '6.10'
+runtime-version: '6.12'
 sdk: org.kde.Sdk
 command: pdfmixtool
 finish-args:
@@ -13,6 +13,7 @@ cleanup:
   - /include
   - /lib/cmake
   - /lib/pkgconfig
+  - /share/doc
   - /share/man
   - '*.a'
 modules:
@@ -21,14 +22,17 @@ modules:
     builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    cleanup:
+      - /bin
     sources:
       - type: archive
-        url: https://github.com/qpdf/qpdf/releases/download/v12.2.0/qpdf-12.2.0.tar.gz
-        sha256: b3d1575b2218badc3549d6977524bb0f8c468c6528eebc8967bbe3078cf2cace
-    cleanup:
-      - /include
-      - /bin
-      - /share/doc
+        archive-type: tar-gzip
+        url: https://api.github.com/repos/qpdf/qpdf/tarball/v12.4.4
+        sha256: 3a5d7637ddd21e25b8389e5b56fad5bb211f6d3037c210be4a44f9d1b557126c
+        x-checker-data:
+          type: github
+          repo: qpdf/qpdf
+          source-archive: tarball
 
   - name: poppler
     buildsystem: cmake-ninja
@@ -39,9 +43,9 @@ modules:
       - -DENABLE_QT6=ON
       - -DENABLE_BOOST=OFF
     sources:
-      - url: https://poppler.freedesktop.org/poppler-26.07.0.tar.xz
-        sha256: 304832f48f8a47fdca90c6b6d1f684e68f37c10c9a0726f345f4ca9df4ca01e2
-        type: archive
+      - type: archive
+        url: https://poppler.freedesktop.org/poppler-26.12.0.tar.xz
+        sha256: 1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024
         x-checker-data:
           type: anitya
           project-id: 3686
@@ -62,18 +66,27 @@ modules:
       - --with-tiff
     sources:
       - type: archive
-        url: https://github.com/ImageMagick/ImageMagick/archive/7.1.1-43.tar.gz
-        sha256: ceb972266b23dc7c1cfce0da5a7f0c9acfb4dc81f40eb542a49476fedbc2618f
-    cleanup:
-      - /share/doc
+        archive-type: tar-gzip
+        url: https://api.github.com/repos/ImageMagick/ImageMagick/tarball/7.1.2-39
+        sha256: 44519e9980885866b2956de5b66bcc8d3941b0f6d5abc3248b9067a025864bdc
+        x-checker-data:
+          type: github
+          repo: ImageMagick/ImageMagick
+          source-archive: tarball
 
   - name: pdfmixtool
     buildsystem: cmake-ninja
     config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     sources:
-      - type: archive
-        url: https://gitlab.com/scarpetta/pdfmixtool/-/archive/v1.2.1/pdfmixtool-v1.2.1.tar.gz
-        sha256: 0ea40d4d850f7dcc254ab02ec27544ad0c8f411a16f1faeb4503e447a4ea034d
+      - type: git
+        url: https://gitlab.com/scarpetta/pdfmixtool.git
+        tag: v1.2.2
+        commit: 159bc36650cd0778f047d05590d080c2235f7289
+        x-checker-data:
+          is-main-source: true
+          type: git
+          tag-pattern: ^v([\d.]+)$
+
       - type: patch
         path: patches/pdfmixtool-magick++-fix.patch
